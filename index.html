@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Incident Diary</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════ HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <span class="brand-icon" aria-hidden="true">📓</span>
+        <h1>Personal Incident Diary</h1>
+      </div>
+      <p class="header-sub">Your entries are private records kept in this browser only.</p>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════ PRIVACY NOTICE -->
+  <div class="notice notice--info" role="note" id="privacyNotice">
+    <strong>🔒 Privacy notice:</strong> All entries are saved in your browser's
+    <code>localStorage</code>. They are <strong>not encrypted</strong>, not sent to any server,
+    and will be lost if you clear your browser data. Keep sensitive information in mind.
+    <button class="notice-close" aria-label="Dismiss notice" onclick="dismissNotice()">✕</button>
+  </div>
+
+  <main class="container">
+
+    <!-- ═══════════════════════════════════════════ ENTRY FORM -->
+    <section class="card form-card" aria-labelledby="formHeading">
+      <h2 id="formHeading" class="card-title">
+        <span id="formMode">New Entry</span>
+      </h2>
+
+      <form id="entryForm" novalidate>
+        <input type="hidden" id="editId" />
+
+        <div class="form-row">
+          <div class="field">
+            <label for="incidentDate">Date <span class="req">*</span></label>
+            <input type="date" id="incidentDate" required />
+            <span class="field-error" id="errDate"></span>
+          </div>
+          <div class="field">
+            <label for="incidentTime">Time <span class="req">*</span></label>
+            <input type="time" id="incidentTime" required />
+            <span class="field-error" id="errTime"></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="incidentTitle">Title <span class="req">*</span></label>
+          <input type="text" id="incidentTitle" maxlength="120"
+                 placeholder="Brief description of the incident" required />
+          <span class="field-error" id="errTitle"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="incidentCategory">Category <span class="req">*</span></label>
+            <select id="incidentCategory" required>
+              <option value="">— Select —</option>
+              <option value="Workplace">Workplace</option>
+              <option value="Health">Health</option>
+              <option value="Safety">Safety</option>
+              <option value="Harassment">Harassment</option>
+              <option value="Property">Property</option>
+              <option value="Transport">Transport</option>
+              <option value="Neighbour">Neighbour</option>
+              <option value="Financial">Financial</option>
+              <option value="Other">Other</option>
+            </select>
+            <span class="field-error" id="errCategory"></span>
+          </div>
+          <div class="field">
+            <label for="incidentLocation">Location <span class="opt">(optional)</span></label>
+            <input type="text" id="incidentLocation" maxlength="120"
+                   placeholder="e.g. Office, Home, Street name" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="incidentNotes">Personal Notes <span class="req">*</span></label>
+          <textarea id="incidentNotes" rows="5" maxlength="4000"
+                    placeholder="Describe what happened in your own words…" required></textarea>
+          <span class="field-error" id="errNotes"></span>
+          <span class="char-count" id="charCount">0 / 4000</span>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" id="submitBtn">Save Entry</button>
+          <button type="button" class="btn btn--ghost" id="cancelEditBtn"
+                  style="display:none" onclick="cancelEdit()">Cancel Edit</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ CONTROLS BAR -->
+    <section class="card controls-card" aria-label="Search and filter entries">
+      <div class="controls-top">
+        <div class="field search-field">
+          <label for="searchInput" class="sr-only">Search entries</label>
+          <input type="search" id="searchInput" placeholder="🔍  Search title or notes…"
+                 aria-label="Search entries" />
+        </div>
+        <div class="field">
+          <label for="filterCategory" class="sr-only">Filter by category</label>
+          <select id="filterCategory" aria-label="Filter by category">
+            <option value="">All categories</option>
+            <option value="Workplace">Workplace</option>
+            <option value="Health">Health</option>
+            <option value="Safety">Safety</option>
+            <option value="Harassment">Harassment</option>
+            <option value="Property">Property</option>
+            <option value="Transport">Transport</option>
+            <option value="Neighbour">Neighbour</option>
+            <option value="Financial">Financial</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="controls-bottom">
+        <div class="date-range">
+          <div class="field">
+            <label for="dateFrom">From</label>
+            <input type="date" id="dateFrom" aria-label="Filter from date" />
+          </div>
+          <span class="range-sep" aria-hidden="true">—</span>
+          <div class="field">
+            <label for="dateTo">To</label>
+            <input type="date" id="dateTo" aria-label="Filter to date" />
+          </div>
+          <button class="btn btn--ghost btn--sm" onclick="clearDateRange()">Clear dates</button>
+        </div>
+        <button class="btn btn--ghost btn--sm" onclick="clearFilters()">Clear all filters</button>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ SUMMARY BAR -->
+    <div class="summary-bar" id="summaryBar" role="status" aria-live="polite">
+      <!-- populated by JS -->
+    </div>
+
+    <!-- ═══════════════════════════════════════════ TIMELINE -->
+    <section aria-label="Diary timeline" id="timelineSection">
+      <div id="timeline" class="timeline">
+        <!-- entries injected by JS -->
+      </div>
+      <p id="emptyState" class="empty-state" hidden>
+        No entries match your filters. Try adjusting your search or add a new entry above.
+      </p>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ BULK ACTIONS -->
+    <div class="bulk-actions" id="bulkActions">
+      <button class="btn btn--secondary" onclick="exportJSON()">⬇ Export JSON</button>
+      <button class="btn btn--secondary" onclick="printEntries()">🖨 Print</button>
+      <button class="btn btn--danger" onclick="confirmClearAll()">🗑 Clear All Data</button>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════ CONFIRM MODAL -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true"
+       aria-labelledby="modalTitle" hidden>
+    <div class="modal">
+      <h3 id="modalTitle" class="modal-title"></h3>
+      <p id="modalBody" class="modal-body"></p>
+      <div class="modal-actions">
+        <button class="btn btn--danger" id="modalConfirmBtn">Confirm</button>
+        <button class="btn btn--ghost" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>Personal Incident Diary &mdash; data stored locally in this browser only.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
